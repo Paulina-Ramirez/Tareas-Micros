@@ -58,3 +58,26 @@ Presiona Ctrl + C en la terminal o ejecuta:
 ```bash
 docker-compose down
 ```
+
+## Actualización: integrantes de proyectos y gestión de tareas
+
+Esta versión incorpora la relación `proyecto_integrantes`.
+
+- Al iniciar `task-service`, `create_all()` crea la tabla nueva sin borrar tablas existentes.
+- Una migración idempotente registra como integrantes a cada líder y a los usuarios que ya tienen tareas en cada proyecto.
+- Admin y el líder del proyecto pueden consultar, agregar y retirar integrantes. Solo se pueden agregar usuarios con rol Miembro; el líder queda asociado automáticamente.
+- No se permite retirar a una persona que aún tenga tareas asignadas; primero deben reasignarse o eliminarse esas tareas.
+- Los formularios de creación y edición de tareas muestran únicamente integrantes del proyecto seleccionado.
+- El backend valida la pertenencia, independientemente de la interfaz.
+
+### Actualizar el contenedor sin borrar datos
+
+Haz primero el respaldo de PostgreSQL. Con el proyecto abierto en esta carpeta y el nombre de proyecto Docker que ya usabas, reconstruye únicamente el servicio de tareas:
+
+```powershell
+docker compose -p tareas-presence-test up -d --build task-service
+```
+
+No ejecutes `docker compose down -v` ni cambies el nombre del proyecto Compose: el volumen `tareas-presence-test_postgres_data` contiene los datos actuales.
+
+Esta actualización fue revisada con compilación estática de Python y validación sintáctica de JavaScript. Debe probarse en el entorno Docker real antes de darla por validada funcionalmente.

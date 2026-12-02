@@ -1,15 +1,13 @@
-version: '3.8'
 
 services:
   db:
     image: postgres:15-alpine
-    container_name: postgres_db
     environment:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: adminpassword
       POSTGRES_DB: taskdb
     ports:
-      - "5433:5432"
+      - "5434:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -20,28 +18,29 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: redis_cache
     ports:
-      - "6379:6379"
+      - "6380:6379"
 
-  # AQUÍ EMPIEZA EL GATEWAY (Debe estar alineado con 'db' y 'redis')
   api-gateway:
     build: ./api-gateway
-    container_name: api_gateway
     ports:
-      - "8000:8000"
+      - "8100:8000"
+    environment:
+      - SECRET_KEY=super_secret_key_para_el_proyecto_buap
     depends_on:
       - auth-service
       - task-service
+      - notification-service
+      - presence-service
 
   auth-service:
     build: ./auth-service
-    container_name: auth_service
     ports:
-      - "8001:8000"
+      - "8101:8000"
     environment:
       - DATABASE_URL=postgresql://admin:adminpassword@db:5432/taskdb
       - REDIS_URL=redis://redis:6379/0
+      - SECRET_KEY=super_secret_key_para_el_proyecto_buap
     depends_on:
       db:
         condition: service_healthy
@@ -50,9 +49,8 @@ services:
 
   task-service:
     build: ./task-service
-    container_name: task_service
     ports:
-      - "8002:8000"
+      - "8102:8000"
     environment:
       - DATABASE_URL=postgresql://admin:adminpassword@db:5432/taskdb
       - REDIS_URL=redis://redis:6379/0
@@ -64,19 +62,18 @@ services:
 
   notification-service:
     build: ./notification-service
-    container_name: notification_service
     ports:
-      - "8003:8000"
+      - "8103:8000"
     environment:
       - REDIS_URL=redis://redis:6379/0
+      - SECRET_KEY=super_secret_key_para_el_proyecto_buap
     depends_on:
       - redis
 
   presence-service:
     build: ./presence-service
-    container_name: presence_service
     ports:
-      - "8004:8000"
+      - "8104:8000"
     environment:
       - REDIS_URL=redis://redis:6379/0
     depends_on:

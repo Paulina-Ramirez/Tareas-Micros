@@ -1,10 +1,11 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
+from typing import Literal
 
 class UsuarioRegistro(BaseModel):
     nombre: str
     email: EmailStr
     password: str
-    rol: str = "Miembro"  # Por defecto, pero puede ser Admin o Lider
+    rol: Literal["Admin", "Lider", "Miembro"] = Field(default="Miembro")
 
 class UsuarioLogin(BaseModel):
     email: EmailStr
